@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1716" media="(prefers-color-scheme: dark)">
+<title>Kora Cérebro</title>
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="manifest" href="manifesto.webmanifest">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<noscript>Este painel precisa de JavaScript ligado no navegador.</noscript>
+
+<main id="entrada" class="entrada" hidden>
+  <img src="icone.svg" alt="" width="56" height="56">
+  <h1>Abrir o Kora Cérebro</h1>
+  <p>Esta página é pública, mas não tem nenhuma nota dentro. Ela lê o cérebro direto do GitHub com uma chave sua, que só permite leitura. A chave e uma cópia das notas ficam só neste aparelho.</p>
+  <ol>
+    <li>
+      <p>Crie a chave no GitHub. O nome, a validade de um ano e a permissão de leitura já vão preenchidos.</p>
+      <a id="criar-chave" class="botao" target="_blank" rel="noopener noreferrer">Criar a chave no GitHub</a>
+    </li>
+    <li><p>Em <b>Repository access</b>, marque <b>Only select repositories</b> e escolha só o <b id="nome-repo"></b>. Depois toque em <b>Generate token</b> e copie.</p></li>
+    <li>
+      <form id="form-chave">
+        <label for="chave">Cole a chave aqui</label>
+        <input id="chave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_..." required>
+        <p id="erro-chave" class="erro" role="alert"></p>
+        <button class="botao forte" type="submit">Abrir o cérebro</button>
+      </form>
+    </li>
+  </ol>
+  <p class="fraco">Não mande essa chave em conversa nenhuma. Se perder o celular, apague a chave no GitHub e ela para de funcionar na hora.</p>
+</main>
+
+<div id="painel" hidden>
+  <section id="lista" aria-label="Notas">
+    <header class="lista-topo">
+      <div class="marca"><img src="icone.svg" alt="" width="28" height="28"><h1>Kora Cérebro</h1>
+        <button id="abrir-ajustes" class="icone" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+      </div>
+      <div class="busca">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="busca" type="search" placeholder="Buscar em todas as notas" aria-label="Buscar em todas as notas" autocomplete="off" enterkeyhint="search">
+      </div>
+    </header>
+    <div id="lista-corpo"></div>
+  </section>
+
+  <section id="mapa" aria-label="Mapa das notas">
+    <canvas id="tela" aria-label="Mapa das notas ligadas. A lista de notas mostra o mesmo conteúdo em texto."></canvas>
+    <div id="legenda" role="group" aria-label="Destacar um assunto"></div>
+    <div class="mapa-botoes">
+      <button id="mais" class="icone" type="button" aria-label="Aproximar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="menos" class="icone" type="button" aria-label="Afastar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button id="enquadrar" class="icone" type="button" aria-label="Ver o mapa inteiro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    </div>
+    <div id="previa" hidden></div>
+  </section>
+
+  <article id="nota" aria-label="Nota aberta" tabindex="-1" hidden></article>
+
+  <nav id="abas" aria-label="Telas">
+    <a href="#/" data-aba="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 3M7 7l3 10M17 10l-7 7" fill="none"/><circle cx="7" cy="7" r="3"/><circle cx="17.5" cy="10" r="2.5"/><circle cx="10" cy="17.5" r="2.5"/></svg>Mapa</a>
+    <a href="#/notas" data-aba="notas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9" fill="none"/></svg>Notas</a>
+  </nav>
+</div>
+
+<div id="recado" role="status" hidden></div>
+
+<dialog id="ajustes" aria-labelledby="ajustes-titulo">
+  <h2 id="ajustes-titulo">Ajustes</h2>
+  <p id="situacao"></p>
+  <p id="aviso-chave" class="aviso" hidden></p>
+  <div class="ajustes-botoes">
+    <button id="atualizar" class="botao" type="button">Buscar novidades agora</button>
+    <a id="ver-github" class="botao" target="_blank" rel="noopener noreferrer">Abrir no GitHub</a>
+    <button id="sair" class="botao perigo" type="button">Sair e apagar deste aparelho</button>
+    <button id="fechar-ajustes" class="botao forte" type="button">Fechar</button>
+  </div>
+</dialog>
+
+<script src="leitor.js" defer></script>
+<script src="mapa.js" defer></script>
+<script src="painel.js" defer></script>
+</body>
+</html>

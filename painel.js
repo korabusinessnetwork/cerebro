@@ -299,18 +299,47 @@
     return false;
   }
 
-  $('form-chave').addEventListener('submit', async (e) => {
-    e.preventDefault(); const k = $('chave').value.trim(); const erro = $('erro-chave'); const botao = e.target.querySelector('button');
-    if (/^gh[a-z]_/.test(k)) { erro.textContent = 'Essa é uma chave do tipo antigo, que abre a conta inteira. Apague ela no GitHub e crie outra pelo botão acima.'; return; }
-    if (!/^github_pat_\w{20,}$/.test(k)) { erro.textContent = 'Isso não parece a chave. Ela começa com github_pat_ e aparece uma vez só, logo depois de criar.'; return; }
-    botao.disabled = true; erro.textContent = 'Abrindo...';
+  /* ---------- Chave no gerenciador de senhas do navegador ---------- */
+
+  // Só o Chrome e parentes têm isso. Nos outros, o preenchimento comum do campo de senha continua valendo.
+  const cofre = 'PasswordCredential' in window && navigator.credentials ? navigator.credentials : null;
+  const CONTA = 'kora-cerebro';
+  // Mostra o aviso "Salvar senha?" do navegador. Quem decide é a pessoa: a página não fica sabendo a resposta.
+  async function oferecerSalvar(k) {
+    if (!cofre) return false;
+    try { await cofre.store(new PasswordCredential({ id: CONTA, name: 'Kora Cérebro', password: k })); return true; } catch { return false; }
+  }
+  async function pegarSalva(modo) {
+    if (!cofre) return null;
+    try { return (await cofre.get({ password: true, mediation: modo }))?.password?.trim() || null; } catch { return null; }
+  }
+
+  // Abre com uma chave e, se der certo, guarda neste aparelho. Devolve o motivo quando não dá.
+  async function entrar(k) {
+    if (/^gh[a-z]_/.test(k)) return 'Essa é uma chave do tipo antigo, que abre a conta inteira. Apague ela no GitHub e crie outra pelo botão "Criar a chave no GitHub".';
+    if (!/^github_pat_\w{20,}$/.test(k)) return 'Isso não parece a chave do cérebro. Ela começa com github_pat_ e aparece uma vez só, logo depois de criar.';
     try {
       versao = null; const pacote = await baixar(k);
-      chave = k; guardar('chave', k); guardar('notas', JSON.stringify(pacote)); $('chave').value = ''; erro.textContent = '';
-      notas = new Map(); aplicar(pacote); situacao();
-      const ampla = await chaveAmpla(k); guardar('ampla', ampla ? '1' : null); avisoChave();
-      if (ampla) recado('Essa chave abre mais do que o cérebro. Veja em Ajustes como trocar.', 9);
-    } catch (x) { erro.textContent = x.tipo ? x.message : 'Algo falhou ao abrir. Tente de novo.'; } finally { botao.disabled = false; }
+      chave = k; guardar('chave', k); guardar('notas', JSON.stringify(pacote));
+      notas = new Map(); aplicar(pacote); situacao(); return '';
+    } catch (x) { return x.tipo ? x.message : 'Algo falhou ao abrir. Tente de novo.'; }
+  }
+  async function conferirAmpla() {
+    const ampla = await chaveAmpla(chave); guardar('ampla', ampla ? '1' : null); avisoChave();
+    if (ampla) recado('Essa chave abre mais do que o cérebro. Veja em Ajustes como trocar.', 9);
+  }
+  async function entrarComSalva(modo) {
+    const erro = $('erro-salva'); const botao = $('usar-salva'); botao.disabled = true; erro.textContent = '';
+    const k = await pegarSalva(modo);
+    if (k && modo === 'optional' && !k.startsWith('github_pat_')) { /* senha de outra página do mesmo endereço: ignora */ } else if (k && !chave) { erro.textContent = 'Abrindo...'; erro.textContent = await entrar(k); if (chave) conferirAmpla(); }
+    else if (!k && modo === 'required') erro.textContent = 'Nenhuma chave escolhida. Se a lista não apareceu, confira se este Chrome está na mesma conta Google e se a chave foi salva no outro aparelho.';
+    botao.disabled = false;
+  }
+
+  $('form-chave').addEventListener('submit', async (e) => {
+    e.preventDefault(); const k = $('chave').value.trim(); const erro = $('erro-chave'); const botao = e.target.querySelector('button');
+    botao.disabled = true; erro.textContent = 'Abrindo...'; erro.textContent = await entrar(k); botao.disabled = false;
+    if (!erro.textContent) { $('chave').value = ''; await oferecerSalvar(k); conferirAmpla(); }
   });
   function avisoChave() { $('aviso-chave').hidden = !ler('ampla'); $('aviso-chave').textContent = `A chave deste aparelho abre outros repositórios privados. O mais seguro é apagar ela no GitHub e criar outra só para o ${REPO}.`; }
 
@@ -321,8 +350,14 @@
   $('mais').addEventListener('click', () => mapa.zoom(1.5)); $('menos').addEventListener('click', () => mapa.zoom(1 / 1.5)); $('enquadrar').addEventListener('click', () => { fecharPrevia(); mapa.enquadrar(); });
   $('abrir-ajustes').addEventListener('click', () => { situacao(); avisoChave(); $('ajustes').showModal(); });
   $('fechar-ajustes').addEventListener('click', () => $('ajustes').close());
+  $('salvar-chave').addEventListener('click', async () => {
+    $('ajustes').close();
+    recado(await oferecerSalvar(chave) ? 'Toque em Salvar no aviso do Chrome. Se ele não apareceu, a chave já pode estar salva.' : 'Este navegador não deixou salvar. Tente pelo Chrome.', 9);
+  });
+  $('usar-salva').addEventListener('click', () => entrarComSalva('required'));
+  $('com-salva').hidden = $('salvar-chave').hidden = !cofre;
   $('atualizar').addEventListener('click', () => { $('ajustes').close(); conferir(true); });
-  $('sair').addEventListener('click', () => { for (const k of ['chave', 'notas', 'ampla']) guardar(k, null); chave = null; location.hash = '#/'; location.reload(); });
+  $('sair').addEventListener('click', async () => { try { sessionStorage.setItem('cerebro.saiu', '1'); await cofre?.preventSilentAccess(); } catch { /* segue saindo */ } for (const k of ['chave', 'notas', 'ampla']) guardar(k, null); chave = null; location.hash = '#/'; location.reload(); });
   window.addEventListener('hashchange', () => { passos++; if (notas.size && !$('painel').hidden) mostrar(); });
   largo.addEventListener('change', () => { if (notas.size) mostrar(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); });
@@ -332,5 +367,10 @@
     try { const p = JSON.parse(ler('notas') || 'null'); if (p?.notas) aplicar(p); } catch { guardar('notas', null); }
     if (!notas.size) recado('Abrindo o cérebro...', 20);
     conferir().then(() => { if (notas.size && $('recado').textContent === 'Abrindo o cérebro...') $('recado').hidden = true; });
-  } else pedirChave();
+  } else {
+    pedirChave();
+    // Aparelho novo com a chave salva no Chrome: entra sem colar nada. Logo depois de sair, espera a pessoa pedir.
+    let saiu = null; try { saiu = sessionStorage.getItem('cerebro.saiu'); sessionStorage.removeItem('cerebro.saiu'); } catch { /* segue */ }
+    if (cofre && !saiu) entrarComSalva('optional');
+  }
 })();

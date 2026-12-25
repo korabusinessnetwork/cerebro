@@ -12,7 +12,7 @@
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="manifest" href="manifesto.webmanifest">
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=2">
 </head>
 <body>
 <noscript>Este painel precisa de JavaScript ligado no navegador.</noscript>
@@ -20,7 +20,12 @@
 <main id="entrada" class="entrada" hidden>
   <img src="icone.svg" alt="" width="56" height="56">
   <h1>Abrir o Kora Cérebro</h1>
-  <p>Esta página é pública, mas não tem nenhuma nota dentro. Ela lê o cérebro direto do GitHub com uma chave sua, que só permite leitura. A chave e uma cópia das notas ficam só neste aparelho.</p>
+  <p>Esta página é pública, mas não tem nenhuma nota dentro. Ela lê o cérebro direto do GitHub com uma chave sua, que só permite leitura. A chave e uma cópia das notas ficam só neste aparelho, e no seu gerenciador de senhas se você mandar salvar.</p>
+  <div id="com-salva" class="com-salva" hidden>
+    <button id="usar-salva" class="botao forte" type="button">Usar a chave salva no Chrome</button>
+    <p class="fraco">Para quem já salvou a chave em outro aparelho com a mesma conta Google. Se é a primeira vez, siga os passos abaixo.</p>
+    <p id="erro-salva" class="erro" role="alert"></p>
+  </div>
   <ol>
     <li>
       <p>Crie a chave no GitHub. O nome, a validade de um ano e a permissão de leitura já vão preenchidos.</p>
@@ -29,8 +34,9 @@
     <li><p>Em <b>Repository access</b>, marque <b>Only select repositories</b> e escolha só o <b id="nome-repo"></b>. Depois toque em <b>Generate token</b> e copie.</p></li>
     <li>
       <form id="form-chave">
+        <input class="so-leitor" name="username" type="text" autocomplete="username" value="kora-cerebro" readonly tabindex="-1" aria-hidden="true">
         <label for="chave">Cole a chave aqui</label>
-        <input id="chave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_..." required>
+        <input id="chave" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_..." required>
         <p id="erro-chave" class="erro" role="alert"></p>
         <button class="botao forte" type="submit">Abrir o cérebro</button>
       </form>
@@ -79,6 +85,7 @@
   <p id="situacao"></p>
   <p id="aviso-chave" class="aviso" hidden></p>
   <div class="ajustes-botoes">
+    <button id="salvar-chave" class="botao" type="button" hidden>Salvar a chave no Chrome</button>
     <button id="atualizar" class="botao" type="button">Buscar novidades agora</button>
     <a id="ver-github" class="botao" target="_blank" rel="noopener noreferrer">Abrir no GitHub</a>
     <button id="sair" class="botao perigo" type="button">Sair e apagar deste aparelho</button>
@@ -86,8 +93,8 @@
   </div>
 </dialog>
 
-<script src="leitor.js" defer></script>
-<script src="mapa.js" defer></script>
-<script src="painel.js" defer></script>
+<script src="leitor.js?v=2" defer></script>
+<script src="mapa.js?v=2" defer></script>
+<script src="painel.js?v=2" defer></script>
 </body>
 </html>

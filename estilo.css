@@ -21,6 +21,7 @@ button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .fraco { color: var(--fraco); font-size: .875rem; }
 .erro { color: var(--erro); font-size: .9375rem; }
+.so-leitor { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
 mark { background: var(--marca); color: inherit; border-radius: 3px; }
 .ponto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--cor-apoio); }
 .cor-1 { background: var(--cor-1); } .cor-2 { background: var(--cor-2); } .cor-3 { background: var(--cor-3); } .cor-4 { background: var(--cor-4); } .cor-5 { background: var(--cor-5); } .cor-6 { background: var(--cor-6); } .cor-geral { background: var(--cor-geral); }
@@ -37,9 +38,10 @@ mark { background: var(--marca); color: inherit; border-radius: 3px; }
 .entrada ol { margin: 4px 0; padding: 0; list-style: none; counter-reset: passo; display: grid; gap: 22px; }
 .entrada li { counter-increment: passo; position: relative; padding-left: 42px; display: grid; gap: 10px; }
 .entrada li::before { content: counter(passo); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--realce); font-weight: 700; font-size: .9375rem; }
+.com-salva { display: grid; gap: 8px; }
 .entrada form { display: grid; gap: 8px; }
 .entrada label { font-weight: 600; }
-.entrada input { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--fio); background: var(--folha); width: 100%; }
+.entrada #chave { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--fio); background: var(--folha); width: 100%; }
 
 /* Painel: no celular, uma tela por vez */
 #painel { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
